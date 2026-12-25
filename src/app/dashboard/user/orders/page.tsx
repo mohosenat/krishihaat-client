@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -68,14 +69,50 @@ export default function MyOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    userService.getMyOrders().then((items) => setOrders(items.map((o: BuyerOrder): Order => ({
-      id: o.tranId || o._id, orderId: o._id, batchTitle: o.batchTitle, farmName: o.farmName,
-      quantity: o.quantityKg, amount: o.totalAmount,
-      harvestDate: new Date(o.harvestDate).toLocaleDateString("en-BD",{day:"numeric",month:"short",year:"numeric"}),
-      orderStatus: o.status === "confirmed" ? "Confirmed" : o.status === "dispatched" ? "Dispatched" : o.status === "delivered" ? "Delivered" : o.status === "cancelled" ? "Cancelled" : o.status === "failed" ? "Failed" : "Pending",
-      paymentStatus: o.paymentStatus === "paid" ? "Paid" : o.paymentStatus === "refund_pending" ? "Refund Pending" : "Unpaid",
-    }))))
-      .catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Could not load orders"))
+    userService
+      .getMyOrders()
+      .then((items) =>
+        setOrders(
+          items.map(
+            (o: BuyerOrder): Order => ({
+              id: o.tranId || o._id,
+              orderId: o._id,
+              batchTitle: o.batchTitle,
+              farmName: o.farmName,
+              quantity: o.quantityKg,
+              amount: o.totalAmount,
+              harvestDate: new Date(o.harvestDate).toLocaleDateString("en-BD", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }),
+              orderStatus:
+                o.status === "confirmed"
+                  ? "Confirmed"
+                  : o.status === "dispatched"
+                    ? "Dispatched"
+                    : o.status === "delivered"
+                      ? "Delivered"
+                      : o.status === "cancelled"
+                        ? "Cancelled"
+                        : o.status === "failed"
+                          ? "Failed"
+                          : "Pending",
+              paymentStatus:
+                o.paymentStatus === "paid"
+                  ? "Paid"
+                  : o.paymentStatus === "refund_pending"
+                    ? "Refund Pending"
+                    : "Unpaid",
+            }),
+          ),
+        ),
+      )
+      .catch((error: unknown) =>
+        toast.error(
+          error instanceof Error ? error.message : "Could not load orders",
+        ),
+      )
       .finally(() => setLoading(false));
   }, []);
   const [activeFilter, setActiveFilter] =
@@ -99,7 +136,9 @@ export default function MyOrdersPage() {
     });
   }, [activeFilter, searchTerm, orders]);
 
-  const totalKg = orders.filter((order) => order.paymentStatus === "Paid").reduce((total, order) => total + order.quantity, 0);
+  const totalKg = orders
+    .filter((order) => order.paymentStatus === "Paid")
+    .reduce((total, order) => total + order.quantity, 0);
 
   const stats = [
     {
@@ -233,13 +272,23 @@ export default function MyOrdersPage() {
                 <th className="px-4 py-4">Harvest Date</th>
                 <th className="px-4 py-4">Order Status</th>
                 <th className="px-4 py-4">Payment</th>
-                <th className="px-4 py-4">Order ID</th>\n                <th className="px-4 py-4">Invoice</th>
+                <th className="px-4 py-4">Order ID</th>\n{" "}
+                <th className="px-4 py-4">Invoice</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-[#E4EAD8]">
-              {loading && <tr><td colSpan={8} className="px-5 py-8 text-center text-sm text-[#82916C]">Loading your orders...</td></tr>}
-          {filteredOrders.map((order) => (
+              {loading && (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="px-5 py-8 text-center text-sm text-[#82916C]"
+                  >
+                    Loading your orders...
+                  </td>
+                </tr>
+              )}
+              {filteredOrders.map((order) => (
                 <tr
                   key={order.id}
                   className="transition-colors hover:bg-[#F7FAF0]"
@@ -293,7 +342,16 @@ export default function MyOrdersPage() {
                     #{order.id}
                   </td>
                   <td className="px-4 py-4">
-                    {order.paymentStatus === "Paid" ? <Link href={`/dashboard/user/orders/${order.orderId}/invoice`} className="text-xs font-bold text-[#5A8203] hover:underline">Download PDF</Link> : <span className="text-xs text-[#A0AA92]">—</span>}
+                    {order.paymentStatus === "Paid" ? (
+                      <Link
+                        href={`/dashboard/user/orders/${order.orderId}/invoice`}
+                        className="text-xs font-bold text-[#5A8203] hover:underline"
+                      >
+                        Download PDF
+                      </Link>
+                    ) : (
+                      <span className="text-xs text-[#A0AA92]">—</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -374,10 +432,23 @@ export default function MyOrdersPage() {
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-[#82916C]">Payment Status</span>
-                <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${paymentStatusStyles[order.paymentStatus]}`}>{order.paymentStatus}</span>
+                <span className="text-xs font-medium text-[#82916C]">
+                  Payment Status
+                </span>
+                <span
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${paymentStatusStyles[order.paymentStatus]}`}
+                >
+                  {order.paymentStatus}
+                </span>
               </div>
-              {order.paymentStatus === "Paid" && <Link href={`/dashboard/user/orders/${order.orderId}/invoice`} className="mt-3 inline-flex text-xs font-bold text-[#5A8203] hover:underline">Download invoice PDF</Link>}
+              {order.paymentStatus === "Paid" && (
+                <Link
+                  href={`/dashboard/user/orders/${order.orderId}/invoice`}
+                  className="mt-3 inline-flex text-xs font-bold text-[#5A8203] hover:underline"
+                >
+                  Download invoice PDF
+                </Link>
+              )}
             </div>
           ))}
         </div>
