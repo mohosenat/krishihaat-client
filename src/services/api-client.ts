@@ -16,8 +16,8 @@ const apiClient = async <T>(
     throw new Error("NEXT_PUBLIC_API_URL is not configured");
   }
 
-  const baseUrl = API_BASE_URL.replace(/\/+$/, "");
-  const path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const baseUrl = API_BASE_URL.replace(/\/+$/, "").replace(/\/api$/i, "");
+  const path = `/api${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 
   const url = new URL(
     `${baseUrl}${path}`,
