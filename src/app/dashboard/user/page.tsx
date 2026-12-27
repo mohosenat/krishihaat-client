@@ -15,7 +15,15 @@ import {
   Plus,
   Eye,
 } from "lucide-react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
 import { toast } from "sonner";
 import { userService, type BuyerOrder } from "@/services/user.service";
 
@@ -40,10 +48,23 @@ const mapOrder = (order: BuyerOrder): OrderView => ({
   id: order.tranId || order._id.slice(-8).toUpperCase(),
   crop: order.batchTitle || order.cropName,
   quantity: `${order.quantityKg} kg`,
-  date: new Date(order.createdAt).toLocaleDateString("en-BD",{day:"numeric",month:"short",year:"numeric"}),
+  date: new Date(order.createdAt).toLocaleDateString("en-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }),
   amount: `৳${order.totalAmount.toLocaleString("en-BD")}`,
   amountValue: order.totalAmount,
-  status: order.status === "delivered" ? "Delivered" : order.status === "dispatched" || order.status === "confirmed" ? "Processing" : order.status === "failed" ? "Failed" : order.status === "cancelled" ? "Cancelled" : "Pending",
+  status:
+    order.status === "delivered"
+      ? "Delivered"
+      : order.status === "dispatched" || order.status === "confirmed"
+        ? "Processing"
+        : order.status === "failed"
+          ? "Failed"
+          : order.status === "cancelled"
+            ? "Cancelled"
+            : "Pending",
 });
 const statusStyles: Record<string, string> = {
   Delivered: "bg-[#EAF3D7] text-[#4F7602]",
@@ -66,63 +87,111 @@ export default function BuyerDashboardPage() {
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    userService.getMyOrders()
+    userService
+      .getMyOrders()
       .then(setOrders)
-      .catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Could not load your orders"))
+      .catch((error: unknown) =>
+        toast.error(
+          error instanceof Error ? error.message : "Could not load your orders",
+        ),
+      )
       .finally(() => setLoading(false));
   }, []);
   const recentOrders = orders.slice(0, 3).map(mapOrder);
   const totalOrders = orders.length;
-  const activeOrders = orders.filter((o) => ["confirmed", "dispatched"].includes(o.status)).length;
-  const totalKg = orders.filter((o) => o.paymentStatus === "paid").reduce((sum,o) => sum + o.quantityKg, 0);
-  const totalSpent = orders.filter((o) => o.paymentStatus === "paid").reduce((sum,o) => sum + o.totalAmount, 0);
+  const activeOrders = orders.filter((o) =>
+    ["confirmed", "dispatched"].includes(o.status),
+  ).length;
+  const totalKg = orders
+    .filter((o) => o.paymentStatus === "paid")
+    .reduce((sum, o) => sum + o.quantityKg, 0);
+  const totalSpent = orders
+    .filter((o) => o.paymentStatus === "paid")
+    .reduce((sum, o) => sum + o.totalAmount, 0);
   const stats = [
-    { title:"Total Orders", value:String(totalOrders), description:"All your orders", icon:ShoppingBag },
-    { title:"Active Orders", value:String(activeOrders), description:"Confirmed and dispatched", icon:PackageCheck },
-    { title:"Total Purchased", value:`${totalKg} kg`, description:"Paid harvest purchases", icon:Weight },
-    { title:"Total Spent", value:`৳${totalSpent.toLocaleString("en-BD")}`, description:"Successful payments", icon:Wallet },
+    {
+      title: "Total Orders",
+      value: String(totalOrders),
+      description: "All your orders",
+      icon: ShoppingBag,
+    },
+    {
+      title: "Active Orders",
+      value: String(activeOrders),
+      description: "Confirmed and dispatched",
+      icon: PackageCheck,
+    },
+    {
+      title: "Total Purchased",
+      value: `${totalKg} kg`,
+      description: "Paid harvest purchases",
+      icon: Weight,
+    },
+    {
+      title: "Total Spent",
+      value: `৳${totalSpent.toLocaleString("en-BD")}`,
+      description: "Successful payments",
+      icon: Wallet,
+    },
   ];
   const chartData = useMemo(() => {
-    const months = Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));return {key:`${d.getFullYear()}-${d.getMonth()}`,month:d.toLocaleDateString("en-US",{month:"short"}),orders:0,spent:0};});
-    orders.forEach((order)=>{const d=new Date(order.createdAt);const key=`${d.getFullYear()}-${d.getMonth()}`;const item=months.find(m=>m.key===key);if(item){item.orders+=1;if(order.paymentStatus==="paid")item.spent+=order.totalAmount;}});
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - (5 - i));
+      return {
+        key: `${d.getFullYear()}-${d.getMonth()}`,
+        month: d.toLocaleDateString("en-US", { month: "short" }),
+        orders: 0,
+        spent: 0,
+      };
+    });
+    orders.forEach((order) => {
+      const d = new Date(order.createdAt);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      const item = months.find((m) => m.key === key);
+      if (item) {
+        item.orders += 1;
+        if (order.paymentStatus === "paid") item.spent += order.totalAmount;
+      }
+    });
     return months;
-  },[orders]);
+  }, [orders]);
+
+  const paidOrders = orders.filter((order) => order.paymentStatus === "paid");
+
+  const unpaidOrders = orders.filter((order) => order.paymentStatus !== "paid");
+
+  const averageOrderValue = paidOrders.length
+    ? totalSpent / paidOrders.length
+    : 0;
+
+  const deliveredOrders = orders.filter(
+    (order) => order.status === "delivered",
+  ).length;
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-8">
-      {/* Welcome Section */}
-      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div>
-          <p className="mb-2 text-sm font-medium text-[#719E03]">
-            {new Date().toLocaleDateString("en-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
-          </p>
-
-          <h2 className="text-2xl font-bold text-[#264C00] sm:text-3xl">
-            Welcome back! 👋
-          </h2>
-
-          <p className="mt-2 text-sm text-[#68765A]">
-            Here's an overview of your harvest orders and purchases.
-          </p>
-        </div>
-
-        <Link
-          href="/"
-          className="inline-flex w-fit items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4F7602] to-[#719E03] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#264C00]/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-        >
-          <Sprout size={18} />
-          Browse Harvest
-          <ArrowRight size={16} />
-        </Link>
-      </section>
-
       {/* Statistics Cards */}
       <section>
-        <div className="mb-5">
-          <h3 className="text-lg font-bold text-[#264C00]">Your Overview</h3>
-          <p className="mt-1 text-sm text-[#82916C]">
-            A quick look at your shopping activity.
-          </p>
+        <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <h3 className="text-xl font-bold tracking-tight text-[#264C00]">
+              Your Overview
+            </h3>
+            <p className="text-sm text-[#82916C]">
+              A quick look at your shopping activity.
+            </p>
+          </div>
+
+          <Link
+            href="/"
+            className="inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <Sprout size={18} />
+            Browse Harvest
+            <ArrowRight size={16} />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -163,80 +232,141 @@ export default function BuyerDashboardPage() {
         </div>
       </section>
 
-      {/* Purchase Activity Chart */}
-      <section className="rounded-2xl border border-[#E4EAD8] bg-white p-5 sm:p-6">
-        <div className="mb-5">
-          <h3 className="text-lg font-bold text-[#264C00]">Purchase Activity</h3>
-          <p className="mt-1 text-sm text-[#82916C]">Your order activity over the last six months.</p>
-        </div>
-        {loading ? <div className="h-64 animate-pulse rounded-xl bg-[#F7FAF0]" /> : (
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{top:8,right:12,left:0,bottom:4}}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E8EEDF"/>
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#82916C",fontSize:12}}/>
-                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{fill:"#82916C",fontSize:12}}/>
-                <Tooltip/>
-                <Bar dataKey="orders" name="Orders" fill="#719E03" radius={[6,6,0,0]} maxBarSize={42}/>
-              </BarChart>
-            </ResponsiveContainer>
+      {/* Purchase Activity & Shopping Insights */}
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        {/* Purchase Activity Chart */}
+        <div className="rounded-2xl border border-[#E4EAD8] bg-[#F7FAF0] p-5 sm:p-6 xl:col-span-2">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-[#264C00]">
+                Purchase Activity
+              </h3>
+              <p className="mt-1 text-sm text-[#82916C]">
+                Your orders over the last six months.
+              </p>
+            </div>
+
+            <span className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#5A8203]">
+              Last 6 Months
+            </span>
           </div>
-        )}
-      </section>
 
-      {/* Order Status Summary */}
-      <section>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            {
-              title: "Pending",
-              value: String(orders.filter((o) => o.status === "pending").length).padStart(2,"0"),
-              description: "Awaiting confirmation",
-              icon: Clock,
-              iconBg: "bg-amber-50 text-amber-600",
-            },
-            {
-              title: "Processing",
-              value: String(orders.filter((o) => ["confirmed","dispatched"].includes(o.status)).length).padStart(2,"0"),
-              description: "Being prepared",
-              icon: Truck,
-              iconBg: "bg-[#EAF3D7] text-[#5A8203]",
-            },
-            {
-              title: "Delivered",
-              value: String(orders.filter((o) => o.status === "delivered").length).padStart(2,"0"),
-              description: "Successfully delivered",
-              icon: CheckCircle2,
-              iconBg: "bg-[#EAF3D7] text-[#4F7602]",
-            },
-          ].map((item) => {
-            const Icon = item.icon;
+          {/* White Chart Box */}
+          <div className="rounded-xl border border-[#E4EAD8] bg-white p-5">
+            {loading ? (
+              <div className="h-[220px] animate-pulse rounded-xl bg-[#F7FAF0]" />
+            ) : (
+              <div className="h-[280px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={chartData}
+                    margin={{ top: 8, right: 8, left: -22, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="#E8EEDF"
+                    />
 
-            return (
-              <div
-                key={item.title}
-                className="flex items-center gap-4 rounded-2xl border border-[#E4EAD8] bg-[#F7FAF0] p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#264C00]/5"
-              >
-                <div
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${item.iconBg}`}
-                >
-                  <Icon size={23} />
-                </div>
+                    <XAxis
+                      dataKey="month"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#82916C", fontSize: 11 }}
+                    />
 
-                <div>
-                  <p className="text-sm font-medium text-[#68765A]">
-                    {item.title}
-                  </p>
-                  <h4 className="mt-1 text-2xl font-bold text-[#264C00]">
-                    {item.value}
-                  </h4>
-                  <p className="mt-1 text-xs text-[#82916C]">
-                    {item.description}
-                  </p>
-                </div>
+                    <YAxis
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#82916C", fontSize: 11 }}
+                    />
+
+                    <Tooltip
+                      cursor={{ fill: "#F7FAF0" }}
+                      contentStyle={{
+                        borderRadius: "12px",
+                        border: "1px solid #E4EAD8",
+                        fontSize: "12px",
+                      }}
+                    />
+
+                    <Bar
+                      dataKey="orders"
+                      name="Orders"
+                      fill="#719E03"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={34}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            );
-          })}
+            )}
+          </div>
+
+          <div className="mt-4 flex items-center gap-2">
+            <span className="size-2.5 rounded-full bg-[#719E03]" />
+            <span className="text-xs text-[#82916C]">
+              Number of orders placed each month
+            </span>
+          </div>
+        </div>
+        {/* Shopping Insights */}
+        <div className="rounded-2xl border border-[#E4EAD8] bg-[#F7FAF0] p-5 sm:p-6">
+          <div className="mb-5">
+            <h3 className="text-lg font-bold text-[#264C00]">
+              Shopping Insights
+            </h3>
+            <p className="mt-1 text-sm text-[#82916C]">
+              A summary of your purchases.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-xl border border-[#E4EAD8] bg-white p-4">
+              <div>
+                <p className="text-xs text-[#82916C]">Paid Orders</p>
+                <h4 className="mt-1 text-xl font-bold text-[#264C00]">
+                  {paidOrders.length}
+                </h4>
+              </div>
+              <div className="flex size-10 items-center justify-center rounded-xl bg-[#EAF3D7] text-[#5A8203]">
+                <CheckCircle2 size={20} />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-[#E4EAD8] bg-white p-4">
+              <div>
+                <p className="text-xs text-[#82916C]">Unpaid Orders</p>
+                <h4 className="mt-1 text-xl font-bold text-[#264C00]">
+                  {unpaidOrders.length}
+                </h4>
+              </div>
+              <div className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <Wallet size={20} />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-[#E4EAD8] bg-white p-4">
+              <div>
+                <p className="text-xs text-[#82916C]">Average Order Value</p>
+                <h4 className="mt-1 text-xl font-bold text-[#264C00]">
+                  ৳{Math.round(averageOrderValue).toLocaleString("en-BD")}
+                </h4>
+              </div>
+              <div className="flex size-10 items-center justify-center rounded-xl bg-[#EAF3D7] text-[#5A8203]">
+                <ShoppingBag size={20} />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-gradient-to-r from-[#4F7602] to-[#719E03] p-4 text-white">
+            <div>
+              <p className="text-xs text-white/80">Successfully Delivered</p>
+              <h4 className="mt-1 text-2xl font-bold">{deliveredOrders}</h4>
+            </div>
+            <PackageCheck size={28} className="text-white/90" />
+          </div>
         </div>
       </section>
 
@@ -263,8 +393,17 @@ export default function BuyerDashboardPage() {
           </div>
 
           <div className="space-y-3">
-            {loading && <div className="rounded-xl bg-white p-6 text-sm text-[#82916C]">Loading your orders...</div>}
-            {!loading && recentOrders.length === 0 && <div className="rounded-xl border border-dashed border-[#DCE8C9] bg-white p-7 text-center text-sm text-[#82916C]">No orders yet. Explore current harvest batches to place your first pre-order.</div>}
+            {loading && (
+              <div className="rounded-xl bg-white p-6 text-sm text-[#82916C]">
+                Loading your orders...
+              </div>
+            )}
+            {!loading && recentOrders.length === 0 && (
+              <div className="rounded-xl border border-dashed border-[#DCE8C9] bg-white p-7 text-center text-sm text-[#82916C]">
+                No orders yet. Explore current harvest batches to place your
+                first pre-order.
+              </div>
+            )}
             {recentOrders.map((order) => {
               const StatusIcon = statusIcons[order.status];
 
