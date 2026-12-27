@@ -19,6 +19,14 @@ export interface OperatorStats {
   openBatches: number;
   totalKgSold: number;
   totalRevenue: number;
+  monthlyRevenue: {
+    month: string;
+    revenue: number;
+  }[];
+  revenueByCategory: {
+    category: string;
+    revenue: number;
+  }[];
 }
 
 export interface CropOption {
