@@ -1,6 +1,18 @@
 export type AdminRole = "user" | "operator" | "admin";
-export type AdminBatchStatus = "open" | "dispatched" | "delivered" | "cancelled";
+export type AdminBatchStatus =
+  | "open"
+  | "dispatched"
+  | "delivered"
+  | "cancelled";
 export type PaymentStatus = "VALID" | "FAILED" | "CANCELLED";
+
+export type AdminOrderStatus =
+  | "pending"
+  | "confirmed"
+  | "dispatched"
+  | "delivered"
+  | "failed"
+  | "cancelled";
 
 export interface AdminOverview {
   totalUsers: number;
@@ -8,7 +20,33 @@ export interface AdminOverview {
   waitingForVerification: number;
   totalBatches: number;
   totalRevenue: number;
-  revenueByCategory: { category: string; revenue: number }[];
+
+  revenueByCategory: {
+    category: string;
+    revenue: number;
+  }[];
+
+  ordersByStatus: {
+    status: AdminOrderStatus;
+    count: number;
+  }[];
+
+  batchesByStatus: {
+    status: AdminBatchStatus;
+    count: number;
+  }[];
+
+  monthlyRevenue: {
+    month: string;
+    revenue: number;
+  }[];
+
+  topFarmersByRevenue: {
+    operatorEmail: string;
+    operatorName: string;
+    revenue: number;
+    validPayments: number;
+  }[];
 }
 
 export interface AdminUser {
