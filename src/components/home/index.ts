@@ -1,0 +1,12 @@
+export { default as HeroSection } from "./HeroSection";
+export { default as TrustHighlights } from "./TrustHighlights";
+export { default as CropCategories } from "./CropCategories";
+export { default as HowItWorks } from "./HowItWorks";
+export { default as WhyChooseKrishiHaat } from "./WhyChooseKrishiHaat";
+export { default as FeaturedFarms } from "./FeaturedFarms";
+export { default as PopularProducts } from "./PopularProducts";
+export { default as AIHarvestAssistant } from "./AIHarvestAssistant";
+export { default as QualityPromise } from "./QualityPromise";
+export { default as Testimonials } from "./Testimonials";
+export { default as FAQSection } from "./FAQSection";
+export { default as FinalCTA } from "./FinalCTA";
