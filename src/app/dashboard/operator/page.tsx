@@ -28,8 +28,6 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  LineChart,
-  Line,
   BarChart,
   Bar,
 } from "recharts";
@@ -133,6 +131,17 @@ export default function OperatorDashboardPage() {
     0,
   );
 
+  const monthlyRevenueData = [...stats.monthlyRevenue]
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .map((item) => ({
+      ...item,
+      monthLabel: formatMonth(item.month),
+    }));
+
+  const revenueByCategoryData = [...stats.revenueByCategory].sort(
+    (a, b) => b.revenue - a.revenue,
+  );
+
   const statCards = [
     {
       label: "Total Batches",
@@ -195,7 +204,7 @@ export default function OperatorDashboardPage() {
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-[#264C00] sm:text-3xl">
-            Welcome back{profile?.name ? `, ${profile.name}` : ""}!
+            Your Overview
           </h1>
 
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#82916C]">
@@ -336,11 +345,8 @@ export default function OperatorDashboardPage() {
             ) : (
               <div className="h-[280px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={stats.monthlyRevenue.map((item) => ({
-                      ...item,
-                      monthLabel: formatMonth(item.month),
-                    }))}
+                  <BarChart
+                    data={monthlyRevenueData}
                     margin={{ top: 10, right: 12, left: 4, bottom: 4 }}
                   >
                     <CartesianGrid
@@ -348,12 +354,14 @@ export default function OperatorDashboardPage() {
                       strokeDasharray="4 4"
                       vertical={false}
                     />
+
                     <XAxis
                       dataKey="monthLabel"
                       tick={{ fill: "#82916C", fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
+
                     <YAxis
                       tickFormatter={(value) =>
                         `${(Number(value) / 1000).toFixed(0)}k`
@@ -363,6 +371,7 @@ export default function OperatorDashboardPage() {
                       tickLine={false}
                       width={42}
                     />
+
                     <Tooltip
                       formatter={(value) => formatMoney(Number(value ?? 0))}
                       contentStyle={{
@@ -371,21 +380,15 @@ export default function OperatorDashboardPage() {
                         fontSize: "12px",
                       }}
                     />
-                    <Line
-                      type="monotone"
+
+                    <Bar
                       dataKey="revenue"
                       name="Revenue"
-                      stroke="#719E03"
-                      strokeWidth={3}
-                      dot={{
-                        r: 4,
-                        fill: "#719E03",
-                        strokeWidth: 2,
-                        stroke: "#FFFFFF",
-                      }}
-                      activeDot={{ r: 6 }}
+                      fill="#719E03"
+                      radius={[6, 6, 0, 0]}
+                      barSize={32}
                     />
-                  </LineChart>
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
@@ -432,32 +435,33 @@ export default function OperatorDashboardPage() {
               <div className="h-[280px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                    data={stats.revenueByCategory}
-                    layout="vertical"
-                    margin={{ top: 4, right: 12, left: 8, bottom: 4 }}
+                    data={revenueByCategoryData}
+                    margin={{ top: 10, right: 12, left: 4, bottom: 10 }}
                   >
                     <CartesianGrid
                       stroke="#E4EAD8"
                       strokeDasharray="4 4"
-                      horizontal={false}
+                      vertical={false}
                     />
+
                     <XAxis
-                      type="number"
+                      dataKey="category"
+                      tick={{ fill: "#68765A", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      interval={0}
+                    />
+
+                    <YAxis
                       tickFormatter={(value) =>
                         `${(Number(value) / 1000).toFixed(0)}k`
                       }
                       tick={{ fill: "#82916C", fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
+                      width={42}
                     />
-                    <YAxis
-                      type="category"
-                      dataKey="category"
-                      width={95}
-                      tick={{ fill: "#68765A", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
+
                     <Tooltip
                       formatter={(value) => formatMoney(Number(value ?? 0))}
                       contentStyle={{
@@ -466,12 +470,13 @@ export default function OperatorDashboardPage() {
                         fontSize: "12px",
                       }}
                     />
+
                     <Bar
                       dataKey="revenue"
                       name="Revenue"
                       fill="#719E03"
-                      radius={[0, 6, 6, 0]}
-                      barSize={22}
+                      radius={[6, 6, 0, 0]}
+                      barSize={32}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -485,7 +490,7 @@ export default function OperatorDashboardPage() {
                     Top Performing Category
                   </span>
                   <span className="text-sm font-bold text-[#4F7602]">
-                    {stats.revenueByCategory[0].category}
+                    {revenueByCategoryData[0].category}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
@@ -493,7 +498,7 @@ export default function OperatorDashboardPage() {
                     Category Revenue
                   </span>
                   <span className="text-sm font-bold text-[#264C00]">
-                    {formatMoney(stats.revenueByCategory[0].revenue)}
+                    {formatMoney(revenueByCategoryData[0].revenue)}
                   </span>
                 </div>
               </div>
