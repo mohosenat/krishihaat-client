@@ -32,6 +32,7 @@ interface Order {
   id: string;
   orderId: string;
   batchTitle: string;
+  image: string;
   farmName: string;
   quantity: number;
   amount: number;
@@ -78,6 +79,7 @@ export default function MyOrdersPage() {
               id: o.tranId || o._id,
               orderId: o._id,
               batchTitle: o.batchTitle,
+              image: o.image,
               farmName: o.farmName,
               quantity: o.quantityKg,
               amount: o.totalAmount,
@@ -296,9 +298,11 @@ export default function MyOrdersPage() {
                 >
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4F7602] to-[#719E03] text-white">
-                        <Sprout size={21} />
-                      </div>
+                      <img
+                        src={order.image}
+                        alt={order.batchTitle}
+                        className="size-12 shrink-0 rounded-xl border border-[#E4EAD8] object-cover"
+                      />
 
                       <div>
                         <p className="text-sm font-semibold text-[#264C00]">
@@ -369,9 +373,11 @@ export default function MyOrdersPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4F7602] to-[#719E03] text-white">
-                    <Sprout size={21} />
-                  </div>
+                  <img
+                    src={order.image}
+                    alt={order.batchTitle}
+                    className="size-12 shrink-0 rounded-xl border border-[#E4EAD8] object-cover"
+                  />
 
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-bold text-[#264C00]">
