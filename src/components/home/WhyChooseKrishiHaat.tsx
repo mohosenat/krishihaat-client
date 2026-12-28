@@ -42,7 +42,13 @@ const benefits = [
   },
 ];
 
-export default function WhyChooseKrishiHaat() {
+interface WhyChooseKrishiHaatProps {
+  showButton?: boolean;
+}
+
+export default function WhyChooseKrishiHaat({
+  showButton = true,
+}: WhyChooseKrishiHaatProps) {
   return (
     <section className="bg-[#F7FAF0] py-20">
       <div className="page-container grid items-center gap-12 lg:grid-cols-2">
@@ -62,12 +68,14 @@ export default function WhyChooseKrishiHaat() {
               pre-order experience.
             </p>
 
-            <Link
-              href="/about"
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-6 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"
-            >
-              Learn About Us <ArrowRight size={17} />
-            </Link>
+            {showButton && (
+              <Link
+                href="/about"
+                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-6 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"
+              >
+                Learn About Us <ArrowRight size={17} />
+              </Link>
+            )}
           </div>
         </SlideFromLeft>
 
