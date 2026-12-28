@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ShoppingBasket,
+  Sprout,
   MapPin,
   Mail,
   Phone,
@@ -33,7 +34,7 @@ export default function Footer() {
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5">
               <div className="flex size-10 items-center justify-center rounded-xl bg-white text-[#719E03]">
-                <ShoppingBasket size={23} strokeWidth={2.2} />
+                <Sprout size={23} strokeWidth={2.2} />
               </div>
 
               <div>
@@ -54,7 +55,7 @@ export default function Footer() {
             <div className="mt-6 flex items-center gap-3">
               {[
                 { label: "f", href: "https://facebook.com" },
-                { label: "◎", href: "https://instagram.com" },
+                { label: "X", href: "https://X.com" },
                 { label: "in", href: "https://linkedin.com" },
               ].map(({ label, href }) => (
                 <a
@@ -116,7 +117,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin size={18} className="mt-0.5 shrink-0 text-[#A3BD56]" />
                 <span className="text-sm leading-6 text-white/65">
-                  Bangladesh
+                  Farmgate, Dhaka
                 </span>
               </li>
 
