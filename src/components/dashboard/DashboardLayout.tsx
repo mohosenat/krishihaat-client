@@ -42,6 +42,7 @@ export default function DashboardLayout({
               isCollapsed={isCollapsed}
               userName={userName}
               userImage={userImage}
+              userRole={role}
             />
 
             {/* Main Content */}

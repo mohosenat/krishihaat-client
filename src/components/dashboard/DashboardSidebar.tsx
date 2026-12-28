@@ -96,7 +96,7 @@ export default function DashboardSidebar({
       >
         {/* Logo */}
         <div
-          className={`flex h-[76px] shrink-0 items-center border-b border-[#E4EAD8] ${
+          className={`flex h-[72px] shrink-0 items-center border-b border-[#E4EAD8] ${
             isCollapsed ? "lg:justify-center lg:px-2" : "justify-between px-6"
           }`}
         >
@@ -115,7 +115,9 @@ export default function DashboardSidebar({
                 isCollapsed ? "lg:hidden" : ""
               }`}
             >
-              KrishiHaat
+              <span className="text-[23px] font-extrabold leading-none tracking-tight text-[#264C00]">
+                Krishi<span className="text-[#719E03]">Haat</span>
+              </span>
             </span>
           </Link>
 
