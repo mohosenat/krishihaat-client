@@ -23,50 +23,49 @@ import type { GetBatchesParams } from "@/services/batch.service";
 
 const ITEMS_PER_PAGE = 9;
 
-const categoryVisuals: Record<string, { icon: string; description: string }> = {
-  Fruit: {
-    icon: "🍎",
-    description: "Fresh seasonal fruits",
-  },
-  Vegetable: {
-    icon: "🥬",
-    description: "Fresh farm vegetables",
-  },
-  "Rice & Grain": {
-    icon: "🌾",
-    description: "Natural grains & rice",
-  },
-  Fish: {
-    icon: "🐟",
-    description: "Fresh fish harvests",
-  },
-  "Honey & Dairy": {
-    icon: "🍯",
-    description: "Natural farm products",
-  },
-  Spice: {
-    icon: "🌶️",
-    description: "Fresh aromatic spices",
-  },
-};
+interface Crop {
+  _id: string;
+  name: string;
+  category: string;
+  image: string;
+  isActive: boolean;
+}
+
+interface CropApiResponse {
+  success: boolean;
+  message: string;
+  data: Crop[];
+}
 
 const BatchesPageContent = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [categories, setCategories] = useState<string[]>(
-    Object.keys(categoryVisuals),
-  );
+
+  const [categories, setCategories] = useState<string[]>([]);
+  const [cropImages, setCropImages] = useState<Record<string, string>>({});
   const [districts, setDistricts] = useState<string[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
 
-  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("search") || "");
-  const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get("category") || "");
-  const [district, setDistrict] = useState(() => searchParams.get("district") || "");
-  const [availability, setAvailability] = useState(() => searchParams.get("availability") || "");
-  const [sortBy, setSortBy] = useState<GetBatchesParams["sort"]>(() => (searchParams.get("sort") as GetBatchesParams["sort"]) || "newest");
+  const [searchTerm, setSearchTerm] = useState(
+    () => searchParams.get("search") || "",
+  );
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => searchParams.get("category") || "",
+  );
+  const [district, setDistrict] = useState(
+    () => searchParams.get("district") || "",
+  );
+  const [availability, setAvailability] = useState(
+    () => searchParams.get("availability") || "",
+  );
+  const [sortBy, setSortBy] = useState<GetBatchesParams["sort"]>(
+    () => (searchParams.get("sort") as GetBatchesParams["sort"]) || "newest",
+  );
 
-  const [currentPage, setCurrentPage] = useState(() => Math.max(1, Number(searchParams.get("page")) || 1));
+  const [currentPage, setCurrentPage] = useState(() =>
+    Math.max(1, Number(searchParams.get("page")) || 1),
+  );
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -82,12 +81,7 @@ const BatchesPageContent = () => {
         ]);
 
         if (isMounted) {
-          setCategories(
-            categoryData.length > 0
-              ? categoryData
-              : Object.keys(categoryVisuals),
-          );
-
+          setCategories(categoryData);
           setDistricts(districtData);
         }
       } catch (error) {
@@ -100,6 +94,47 @@ const BatchesPageContent = () => {
     };
 
     loadFilterOptions();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Load crop category images from backend
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchCropImages = async () => {
+      try {
+        const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+        if (!API_BASE_URL) return;
+
+        const response = await fetch(`${API_BASE_URL}/crops/active`);
+
+        if (!response.ok) return;
+
+        const result: CropApiResponse = await response.json();
+
+        if (!result.success || !Array.isArray(result.data)) return;
+
+        const images: Record<string, string> = {};
+
+        result.data.forEach((crop) => {
+          if (crop.isActive && crop.image && !images[crop.category]) {
+            images[crop.category] = crop.image;
+          }
+        });
+
+        if (isMounted) {
+          setCropImages(images);
+        }
+      } catch (error) {
+        console.error("Failed to load crop images:", error);
+      }
+    };
+
+    fetchCropImages();
 
     return () => {
       isMounted = false;
@@ -129,9 +164,22 @@ const BatchesPageContent = () => {
     if (availability) params.set("availability", availability);
     if (sortBy && sortBy !== "newest") params.set("sort", sortBy);
     if (currentPage > 1) params.set("page", String(currentPage));
+
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [searchTerm, selectedCategory, district, availability, sortBy, currentPage, pathname, router]);
+
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  }, [
+    searchTerm,
+    selectedCategory,
+    district,
+    availability,
+    sortBy,
+    currentPage,
+    pathname,
+    router,
+  ]);
 
   const hasActiveFilters =
     searchTerm.trim() !== "" ||
@@ -166,34 +214,34 @@ const BatchesPageContent = () => {
     <main className="min-h-screen bg-white">
       {/* ================= HERO SECTION ================= */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#F7FAF0] via-white to-[#EDF5DF]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-18">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DCE8C9] bg-white px-4 py-2 text-sm font-semibold text-[#5A8203] shadow-sm">
-              <Leaf size={16} />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#DCE8C9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5A8203] shadow-sm sm:text-sm">
+              <Leaf size={15} />
               Fresh from Local Farms
             </div>
 
-            <h1 className="text-4xl font-bold tracking-tight text-[#264C00] sm:text-5xl lg:text-6xl">
+            <h1 className="text-3xl font-bold tracking-tight text-[#264C00] sm:text-4xl lg:text-5xl">
               Explore Harvest Batches
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
               Discover fresh seasonal produce directly from trusted local
               farmers. Explore available harvests and pre-order what you need.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="#available-harvests"
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#83B50B] via-[#679704] to-[#426900] px-6 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-gradient-to-r from-[#83B50B] via-[#679704] to-[#426900] px-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:h-11 sm:px-6"
               >
                 Explore Harvests
-                <ArrowRight size={17} />
+                <ArrowRight size={16} />
               </Link>
 
               <div className="inline-flex items-center gap-2 text-sm font-medium text-[#4F7602]">
-                <span className="flex size-9 items-center justify-center rounded-full bg-white">
-                  <Leaf size={17} />
+                <span className="flex size-8 items-center justify-center rounded-full bg-white shadow-sm">
+                  <Leaf size={16} />
                 </span>
                 Trusted Local Farmers
               </div>
@@ -204,73 +252,82 @@ const BatchesPageContent = () => {
 
       {/* ================= SHOP BY CATEGORY ================= */}
       <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 lg:px-8">
-        <div className="mb-5 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-[#264C00]">
+        <div className="mb-6 flex items-center justify-between">
+          <div className="mx-auto mb-8 w-full text-center">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#264C00] sm:text-3xl">
               Shop by Category
             </h2>
-            <p className="mt-1 text-sm text-[#78836B]">
-              Explore harvests by crop type.
+
+            <p className="mt-2 text-sm leading-6 text-[#78836B]">
+              Discover fresh harvests across a variety of categories.
             </p>
           </div>
-
           {selectedCategory !== "" && (
             <button
               type="button"
               onClick={() => handleCategoryChange("")}
-              className="text-xs font-semibold text-[#719E03] hover:underline"
+              className="text-xs font-semibold text-[#719E03] transition-colors hover:text-[#4F7602] hover:underline"
             >
               Clear category
             </button>
           )}
         </div>
 
+        {/* Loading State */}
         {optionsLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="h-24 animate-pulse rounded-2xl border border-[#E4EAD8] bg-[#F7FAF0]"
-              />
+                className="animate-pulse rounded-2xl border border-[#E4EAD8] bg-[#F7FAF0] p-3 sm:p-4"
+              >
+                <div className="aspect-[4/3] rounded-xl bg-[#E4EAD8]" />
+                <div className="mx-auto mt-4 h-5 w-24 rounded bg-[#E4EAD8]" />
+              </div>
             ))}
           </div>
         ) : categories.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 sm:gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
             {categories.map((category) => {
               const isActive = selectedCategory === category;
-              const visual = categoryVisuals[category] ?? {
-                icon: "🌱",
-                description: "Fresh seasonal harvests",
-              };
+              const image = cropImages[category];
 
               return (
                 <button
                   type="button"
                   key={category}
-                  onClick={() => handleCategoryChange(category)}
+                  onClick={() => handleCategoryChange(isActive ? "" : category)}
                   aria-pressed={isActive}
-                  className={`group flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-200 sm:p-5 ${
+                  className={`group relative flex h-full flex-col rounded-2xl border p-3 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#264C00]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#719E03] focus-visible:ring-offset-2 sm:p-4 ${
                     isActive
                       ? "border-[#719E03] bg-[#EAF3D7] shadow-sm"
-                      : "border-[#E4EAD8] bg-white hover:border-[#C8D9A9] hover:bg-[#F7FAF0]"
+                      : "border-[#E4EAD8] bg-[#F7FAF0] hover:border-[#B9CE8C]"
                   }`}
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F0F5E7] text-2xl transition-transform group-hover:scale-105">
-                    {visual.icon}
-                  </span>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#E4EAD8]">
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={category}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F0F5E7] to-[#E4EAD8]">
+                        <Leaf size={32} className="text-[#719E03]" />
+                      </div>
+                    )}
 
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-[#264C00]">
-                      {category}
-                    </span>
-                    <span className="mt-1 hidden text-[11px] text-[#78836B] sm:block">
-                      {visual.description}
-                    </span>
-                  </span>
+                    {isActive && (
+                      <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-white shadow-sm">
+                        <Check size={16} className="text-[#4F7602]" />
+                      </span>
+                    )}
+                  </div>
 
-                  {isActive && (
-                    <Check size={16} className="shrink-0 text-[#4F7602]" />
-                  )}
+                  <h3 className="mt-4 flex min-h-10 items-center justify-center text-center text-sm font-bold leading-5 text-[#264C00] transition-colors group-hover:text-[#719E03] sm:text-base">
+                    {category}
+                  </h3>
                 </button>
               );
             })}
@@ -552,7 +609,15 @@ const BatchesPageContent = () => {
 };
 
 export default function BatchesPage() {
-  return <Suspense fallback={<main className="page-container py-16"><div className="h-72 animate-pulse rounded-2xl bg-[#F7FAF0]" /></main>}>
-    <BatchesPageContent />
-  </Suspense>;
+  return (
+    <Suspense
+      fallback={
+        <main className="page-container py-16">
+          <div className="h-72 animate-pulse rounded-2xl bg-[#F7FAF0]" />
+        </main>
+      }
+    >
+      <BatchesPageContent />
+    </Suspense>
+  );
 }
