@@ -272,7 +272,8 @@ export default function MyOrdersPage() {
                 <th className="px-4 py-4">Harvest Date</th>
                 <th className="px-4 py-4">Order Status</th>
                 <th className="px-4 py-4">Payment</th>
-                <th className="px-4 py-4">Order ID</th>\n{" "}
+                <th className="px-4 py-4">Order ID</th>
+                {""}
                 <th className="px-4 py-4">Invoice</th>
               </tr>
             </thead>
